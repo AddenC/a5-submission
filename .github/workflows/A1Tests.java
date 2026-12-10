@@ -1,72 +1,102 @@
 import static org.mockito.Mockito.*;
 import nl.tudelft.jpacman.level.*;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.AfterEach;
+import static org.junit.jupiter.api.Assertions.*;
+import nl.tudelft.jpacman.npc.Ghost;
+import java.util.Optional;
 
 
-Level.LevelObserver observer = mock(Level.LevelObserver.class);
-level.addObserver(observer);
-// ... the input (start the level, move the player) ...
-private final PacManSprites sprites = new PacManSprites();
-private Level makeLevel(String... rows) { // e.g. makeLevel("#P..#")
-  LevelFactory levels = new LevelFactory(sprites,
-  new GhostFactory(sprites), new DefaultPointCalculator());
-  MapParser parser = new MapParser(levels, new BoardFactory(sprites));
-  return parser.parseMap(Arrays.asList(rows));
-}
-
-// in a test:
-// Case 1: a move that should WIN the level
-public void winTest(){
-    Level level = makeLevel("#P.#"); // 1 pellets, no ghosts
-    Player player = new PlayerFactory(sprites).createPacMan();
-    level.registerPlayer(player); // put the player on P
-    level.addObserver(observer); // the mock
-    level.start();
-    level.move(player, Direction.EAST); // eats one pellet
-    verify(observer, times(1)).levelWon(); // called exactly once
-    verify(observer, never()).levelLost(); // not called
-  }
-
-
-//Test 2: player dies, so level should be lost
-public void lostTest(){
-    Level level = makeLevel("#P..............#"); // many pellets, no ghosts
-    Player player = new PlayerFactory(sprites).createPacMan();
-    level.registerPlayer(player); // put the player on P
-    level.addObserver(observer); // the mock
-    level.start();
-    player.setAlive(false);
-    verify(observer, never()).levelWon(); // called exactly once
-    verify(observer, times(1)).levelLost(); // not called
-  }
-
-// Test 3: an ordinary move, play continues (a separate test)
-public void moveTest(){
-  Level level = makeLevel("#P...........#"); // many pellets, no ghosts
-  Player player = new PlayerFactory(sprites).createPacMan();
-  level.registerPlayer(player); // put the player on P
-  level.addObserver(observer); // the mock
-  level.start();
-  level.move(player, Direction.EAST); // move into square
-  verifyZeroInteractions(observer); // nothing called at all
-}
-
-//Test 4: game has already been Won
-public void alreadyWonTest(){
-  Level level = makeLevel("#P#"); // no pellets, no ghosts
-  Player player = new PlayerFactory(sprites).createPacMan();
-  level.registerPlayer(player); // put the player on P
-  level.addObserver(observer); // the mock
-  level.start();
-  verifyZeroInteractions(observer); // nothing called at all
-}
-
-public void testDistanceOneRunsAway() {
-  
-  
-  Optional<Direction> result = clyde.nextAiMove();
+class LevelObserverTest {
+  private final PacManSprites sprites = new PacManSprites();
+  private Level level; // a field, so that stopLevel() sees it
  
-  assertEquals(Optional.of(Direction.WEST), result);
+  private Level makeLevel(String... rows) { // e.g. makeLevel("#P..#")
+    LevelFactory levels = new LevelFactory(sprites,
+    new GhostFactory(sprites), new DefaultPointCalculator());
+    MapParser parser = new MapParser(levels, new BoardFactory(sprites));
+    return parser.parseMap(Arrays.asList(rows));
+  }
+
+  @AfterEach
+  void stopLevel() { // tear down, after every test
+    if (level != null) { level.stop(); }
+   }
+
+  @Test
+  void winTheGame() { 
+     level = makeLevel("#P.#"); // pre-state: 1 pellets
+     Player player = new PlayerFactory(sprites).createPacMan();
+     Level.LevelObserver observer = mock(Level.LevelObserver.class);
+     level.registerPlayer(player);
+     level.addObserver(observer);
+     level.start();
+     level.move(player, Direction.EAST); // input: eats one pellet
+     assertEquals(0, level.remainingPellets());
+     verify(observer, times(1)).levelWon(); // called exactly once
+     verify(observer, never()).levelLost();
+  }
+
+  @Test
+  void loseTheGame() { 
+     level = makeLevel("#PG.............#"); // pre-state: 1 pellets
+     Player player = new PlayerFactory(sprites).createPacMan();
+     Level.LevelObserver observer = mock(Level.LevelObserver.class);
+     level.registerPlayer(player);
+     level.addObserver(observer);
+     level.start();
+     level.move(player,Direction.EAST); //moves into square containing ghost
+     assertEquals(false, player.isAlive());
+     verify(observer, never()).levelWon(); 
+     verify(observer, times(1)).levelLost();   // called exactly once
+  }
+  
+   @Test
+   void eatingOneOfTwoPelletsNotifiesNobody() { // off-point
+     level = makeLevel("#P..#"); // pre-state: 2 pellets
+     Player player = new PlayerFactory(sprites).createPacMan();
+     Level.LevelObserver observer = mock(Level.LevelObserver.class);
+     level.registerPlayer(player);
+     level.addObserver(observer);
+     level.start();
+     level.move(player, Direction.EAST); // input: eats one pellet
+     assertEquals(1, level.remainingPellets()); // one exact value
+     verifyZeroInteractions(observer); // and the mock
+   }
+
+  //A2 START:
+  @Test
+  void clydeRunsAwayAtDistanceEight(){
+    Level level = makeLevel("#P          #");
+    Player player = new PlayerFactory(sprites).createPacMan();
+    level.registerPlayer(player);
+    player.occupy(level.getBoard().squareAt(2, 0));
+    Ghost clyde = new GhostFactory(sprites).createClyde();
+    clyde.occupy(level.getBoard().squareAt(10,0));
+    assertEquals(Direction.EAST,clyde.nextAiMove());
+  }
+
+  @Test
+  void clydeRunsAwayAtDistanceOne(){
+    Level level = makeLevel("#P          #");
+    Player player = new PlayerFactory(sprites).createPacMan();
+    level.registerPlayer(player);
+    player.occupy(level.getBoard().squareAt(2, 0));
+    Ghost clyde = new GhostFactory(sprites).createClyde();
+    clyde.occupy(level.getBoard().squareAt(3,0));
+    assertEquals(Optional.of(Direction.EAST),clyde.nextAiMove());
+  }
+
+  @Test
+  void clydeChasesAtDistanceNine(){
+    Level level = makeLevel("#P          #");
+    Player player = new PlayerFactory(sprites).createPacMan();
+    level.registerPlayer(player);
+    player.occupy(level.getBoard().squareAt(2, 0));
+    Ghost clyde = new GhostFactory(sprites).createClyde();
+    clyde.occupy(level.getBoard().squareAt(11,0));
+    assertEquals(Optional.of(Direction.WEST),clyde.nextAiMove());
+  }
+  
 }
-
-
 
