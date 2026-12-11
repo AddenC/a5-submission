@@ -135,25 +135,29 @@ class LevelObserverTest {
      }
 
     @Test
-    void startWhileRunning(){
-        Level level = makeLevel("#......P");
+    void startWhileRunning() {
+        level = makeLevel("#P....#");
+        Level.LevelObserver observer = mock(Level.LevelObserver.class);
+        level.addObserver(observer);
         level.start();
-        Level spy = Mockito.spy(new MyClass());
-        spy.setInProgress(true);
-        spy.start();
+        assertEquals(true, level.isInProgress());
         level.start();
-        verify(spy,never()).startNPCs();
-        verify(spy, never()).updateObservers();
+        assertEquals(true, level.isInProgress());
+        verify(observer, times(1)).levelLost();
+        verify(observer, never()).levelWon();
     }
 
     @Test
-    void removeObserverIsNotNotified(){
-        Level level = makeLevel("#......P");
-        level.start();
-        List<LevelObserver> observers = mock(List.class);
-        LevelObserver observer = mock(LevelObserver.class);
+    void removeObserverIsNotNotified() {
+        level = makeLevel("#P.#");
+        Player player = new PlayerFactory(sprites).createPacMan();
+        Level.LevelObserver observer = mock(Level.LevelObserver.class);
+        level.registerPlayer(player);
+        level.addObserver(observer);
         level.removeObserver(observer);
-        verify(observers).remove(observer);
+        level.start();
+        level.move(player, Direction.EAST);
+        verifyZeroInteractions(observer);
     }
 
 }
