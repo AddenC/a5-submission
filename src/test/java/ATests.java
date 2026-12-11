@@ -124,5 +124,15 @@ class LevelObserverTest {
     assertEquals(Optional.empty(),clyde.nextAiMove());
  }
 
+ @Test
+ void moveBeforeStart(){
+    Level level = makeLevel("#  P");
+    Player player = new PlayerFactory(sprites).createPacMan();
+    level.registerPlayer(player);
+    player.occupy(level.getBoard().squareAt(4, 0));
+    level.move(player,Direction.WEST);
+    assertEquals(player.getSquare(),level.getBoard().squareAt(4,0));
+ }
 
+    
 }
