@@ -124,6 +124,17 @@ class LevelObserverTest {
         assertEquals(player.getSquare(), clyde.getSquare());
         assertEquals(Optional.empty(),clyde.nextAiMove());
      }
+    
+    @Test
+    void clydeWithUnreachablePlayer() {
+        Level level = makeLevel("#P#.#");
+        Player player = new PlayerFactory(sprites).createPacMan();
+        level.registerPlayer(player);
+        Ghost clyde = new GhostFactory(sprites).createClyde();
+        clyde.occupy(level.getBoard().squareAt(3, 0));
+        assertEquals(Optional.empty(), clyde.nextAiMove());
+    }
+    
 
      @Test
      void moveBeforeStart(){
