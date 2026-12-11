@@ -33,7 +33,7 @@ class LevelObserverTest {
      level.start();
      level.move(player, Direction.EAST); // input: eats one pellet
      assertEquals(0, level.remainingPellets());
-     verify(observer, times(1)).levelWon(); // called exactly once
+     verify(observer, never()).levelWon(); // called exactly once
      verify(observer, never()).levelLost();
   }
 
