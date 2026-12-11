@@ -104,5 +104,12 @@ class LevelObserverTest {
     clyde.occupy(level.getBoard().squareAt(11,0));
     assertEquals(Optional.of(Direction.WEST),clyde.nextAiMove());
   }
+
+ void clydeWithNoMoveWithoutPlayer(){
+    Level level = makeLevel("#           #");
+    Ghost clyde = new GhostFactory(sprites).createClyde();
+    clyde.occupy(level.getBoard().squareAt(3,0));
+    assertEquals(Optional.empty(),clyde.nextAiMove());
+ }
   
 }
