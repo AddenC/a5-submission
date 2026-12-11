@@ -11,7 +11,7 @@ import nl.tudelft.jpacman.npc.ghost.GhostFactory;
 import nl.tudelft.jpacman.points.DefaultPointCalculator;
 import nl.tudelft.jpacman.sprite.PacManSprites;
 import java.util.Arrays;
-
+import java.util.List;
 
 class LevelObserverTest {
       private final PacManSprites sprites = new PacManSprites();
@@ -138,7 +138,7 @@ class LevelObserverTest {
     void startWhileRunning(){
         Level level = makeLevel("#......P");
         level.start();
-        MyClass spy = Mickito.spy(new MyClass());
+        Level spy = Mockito.spy(new MyClass());
         spy.setInProgress(true);
         spy.start();
         level.start();
@@ -151,6 +151,7 @@ class LevelObserverTest {
         Level level = makeLevel("#......P");
         level.start();
         List<LevelObserver> observers = mock(List.class);
+        LevelObserver observer = mock(LevelObserver.class);
         level.removeObserver(observer);
         verify(observers).remove(observer);
     }
