@@ -118,7 +118,7 @@ class LevelObserverTest {
         Level level = makeLevel("#..P");
         Player player = new PlayerFactory(sprites).createPacMan();
         level.registerPlayer(player);
-        player.occupy(level.getBoard().squareAt(4, 0));
+        player.occupy(level.getBoard().squareAt(3, 0));
         Ghost clyde = new GhostFactory(sprites).createClyde();
         clyde.occupy(level.getBoard().squareAt(2,0));
         assertEquals(Optional.empty(),clyde.nextAiMove());
@@ -129,9 +129,9 @@ class LevelObserverTest {
         Level level = makeLevel("#  P");
         Player player = new PlayerFactory(sprites).createPacMan();
         level.registerPlayer(player);
-        player.occupy(level.getBoard().squareAt(4, 0));
+        player.occupy(level.getBoard().squareAt(3, 0));
         level.move(player,Direction.WEST);
-        assertEquals(player.getSquare(),level.getBoard().squareAt(4,0));
+        assertEquals(player.getSquare(),level.getBoard().squareAt(3,0));
      }
 
     @Test
