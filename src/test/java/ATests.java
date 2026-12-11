@@ -5,6 +5,12 @@ import org.junit.jupiter.api.AfterEach;
 import static org.junit.jupiter.api.Assertions.*;
 import nl.tudelft.jpacman.npc.Ghost;
 import java.util.Optional;
+import nl.tudelft.jpacman.board.BoardFactory;
+import nl.tudelft.jpacman.board.Direction;
+import nl.tudelft.jpacman.npc.ghost.GhostFactory;
+import nl.tudelft.jpacman.points.DefaultPointCalculator;
+import nl.tudelft.jpacman.sprite.PacManSprites;
+import java.util.Arrays;
 
 
 class LevelObserverTest {
@@ -73,7 +79,7 @@ class LevelObserverTest {
     player.occupy(level.getBoard().squareAt(2, 0));
     Ghost clyde = new GhostFactory(sprites).createClyde();
     clyde.occupy(level.getBoard().squareAt(10,0));
-    assertEquals(Direction.EAST,clyde.nextAiMove());
+    assertEquals(Optional.of(Direction.EAST),clyde.nextAiMove());
   }
 
   @Test
@@ -85,6 +91,7 @@ class LevelObserverTest {
     Ghost clyde = new GhostFactory(sprites).createClyde();
     clyde.occupy(level.getBoard().squareAt(3,0));
     assertEquals(Optional.of(Direction.EAST),clyde.nextAiMove());
+    
   }
 
   @Test
