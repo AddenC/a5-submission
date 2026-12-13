@@ -50,7 +50,7 @@ public class Clyde extends Ghost {
      * The variation in intervals, this makes the ghosts look more dynamic and
      * less predictable.
      */
-    private static final int INTERVAL_VARIATION = 50;
+    private static final int INTERVAL_VARIATION = 100;
 
     /**
      * The base movement interval.
