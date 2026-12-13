@@ -12,6 +12,8 @@ import nl.tudelft.jpacman.points.DefaultPointCalculator;
 import nl.tudelft.jpacman.sprite.PacManSprites;
 import java.util.Arrays;
 import java.util.List;
+import java.lang.reflect.Field;
+import nl.tudelft.jpacman.npc.ghost.Clyde;
 
 class LevelObserverTest {
       private final PacManSprites sprites = new PacManSprites();
@@ -170,6 +172,13 @@ class LevelObserverTest {
         level.start();
         level.move(player, Direction.EAST);
         verifyZeroInteractions(observer);
+      }
+
+    @Test
+    void clydeIntervalVariationIsFifty() throws Exception {
+    Field field = Clyde.class.getDeclaredField("INTERVAL_VARIATION");
+    field.setAccessible(true);
+    assertEquals(50, field.getInt(null));
     }
 
 }
