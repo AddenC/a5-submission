@@ -97,14 +97,14 @@ class LevelObserverTest {
       }
 
       @Test
-      void clydeChasesAtDistanceNine(){
+      void clydeRunsAwayAtDistanceNine(){
         Level level = makeLevel("#P    ..    #");
         Player player = new PlayerFactory(sprites).createPacMan();
         level.registerPlayer(player);
         player.occupy(level.getBoard().squareAt(2, 0));
         Ghost clyde = new GhostFactory(sprites).createClyde();
         clyde.occupy(level.getBoard().squareAt(11,0));
-        assertEquals(Optional.of(Direction.WEST),clyde.nextAiMove());
+        assertEquals(Optional.of(Direction.EAST),clyde.nextAiMove());
       }
 
      @Test
